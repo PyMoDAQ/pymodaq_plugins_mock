@@ -15,6 +15,8 @@ class DAQ_1DViewer_Mock(DAQ_Viewer_base):
 
     """
     params = comon_parameters + [
+        {'title': 'Wait time (ms)', 'name': 'wait_time', 'type': 'int', 'value': 100, 'default': 100, 'min': 0,
+         'tip': 'Pause in each grab, so a continuous grab does not flood the GUI'},
         {'title': 'Rolling?:', 'name': 'rolling', 'type': 'int', 'value': 0, 'min': 0},
         {'title': 'Multi Channels?:', 'name': 'multi', 'type': 'bool', 'value': False,
          'tip': 'if true, plugin produces multiple curves (2) otherwise produces one curve with 2 peaks'},
@@ -61,6 +63,8 @@ class DAQ_1DViewer_Mock(DAQ_Viewer_base):
             --------
             set_Mock_data
         """
+        if param.name() == 'wait_time':
+            return
         if param.name() in iter_children(self.settings.child('x_axis'), []):
             if param.name() == 'x0':
                 self.get_spectro_wl()
@@ -184,6 +188,7 @@ class DAQ_1DViewer_Mock(DAQ_Viewer_base):
             set_Mock_data
         """
         Naverage = 1
+        QThread.msleep(self.settings['wait_time'])
         data_tot = self.set_Mock_data()
         for ind in range(Naverage - 1):
             data_tmp = self.set_Mock_data()
